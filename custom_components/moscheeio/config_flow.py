@@ -14,6 +14,7 @@ from homeassistant.config_entries import (
     OptionsFlow,
 )
 from homeassistant.core import callback
+from homeassistant.data_entry_flow import section
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.selector import (
@@ -34,6 +35,7 @@ from .api import (
     MoscheeioNotLinkedError,
 )
 from .const import (
+    CONF_ADVANCED,
     CONF_API_URL,
     CONF_BOX_ID,
     CONF_CONFIRM_OFF,
@@ -67,33 +69,41 @@ class MoscheeioConfigFlow(ConfigFlow, domain=DOMAIN):
     async def async_step_user(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """Explain the pairing; moschee.io's Stage only in advanced mode.
+        """Explain the pairing; moschee.io's Stage sits in a collapsed section.
 
-        Stage is moschee.io's preview environment. Only users who turned on
-        advanced mode in their profile can pick it, so everyone else pairs
-        with moschee.io itself without seeing the choice.
+        Stage is moschee.io's preview environment. It used to show only in
+        Home Assistant's advanced mode, which Home Assistant 2026.10 retired
+        (`show_advanced_options` is always true until it is removed in
+        2027.6). A collapsed section keeps it out of the way instead, and
+        moschee.io itself stays the default.
         """
-        advanced = self.show_advanced_options
         if user_input is not None:
-            environment = (
-                user_input.get(CONF_ENVIRONMENT, "production")
-                if advanced
-                else "production"
-            )
-            self._api_url = ENVIRONMENTS[environment]
+            advanced = user_input.get(CONF_ADVANCED) or {}
+            environment = advanced.get(CONF_ENVIRONMENT, "production")
+            self._api_url = ENVIRONMENTS.get(environment, ENVIRONMENTS["production"])
             return await self.async_step_code()
-        fields: dict[Any, Any] = {}
-        if advanced:
-            fields[vol.Required(CONF_ENVIRONMENT, default="production")] = (
-                SelectSelector(
-                    SelectSelectorConfig(
-                        options=list(ENVIRONMENTS),
-                        translation_key="environment",
-                        mode=SelectSelectorMode.LIST,
-                    )
-                )
+        environment = SelectSelector(
+            SelectSelectorConfig(
+                options=list(ENVIRONMENTS),
+                translation_key="environment",
+                mode=SelectSelectorMode.LIST,
             )
-        return self.async_show_form(step_id="user", data_schema=vol.Schema(fields))
+        )
+        schema = vol.Schema(
+            {
+                vol.Required(CONF_ADVANCED): section(
+                    vol.Schema(
+                        {
+                            vol.Required(
+                                CONF_ENVIRONMENT, default="production"
+                            ): environment
+                        }
+                    ),
+                    {"collapsed": True},
+                )
+            }
+        )
+        return self.async_show_form(step_id="user", data_schema=schema)
 
     async def async_step_reauth(
         self, entry_data: Mapping[str, Any]

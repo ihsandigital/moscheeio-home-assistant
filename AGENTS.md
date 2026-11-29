@@ -7,8 +7,9 @@ The moschee.io custom integration for Home Assistant (HACS, beta): it shares Hom
 switches with moschee.io, runs moschee.io's switch rules at prayer times, and shows and mutes the
 channels of a Behringer X32 desk through a Smart-Mosque-Box. It pairs like a box, with the device
 authorization flow and client id `smart-mosque-ha`, and talks to `/api/smart-mosque/*` in
-`ihsandigital/moschee.io` and to the relay in `ihsandigital/moscheeio-smart-mosque`. Python 3.13,
-code in `custom_components/moscheeio/`.
+`ihsandigital/moschee.io` and to the relay in `ihsandigital/moscheeio-smart-mosque`. The code
+targets Python 3.13 (Home Assistant 2025.2 and newer, ruff `py313`); the tests run on Python 3.14,
+which the current Home Assistant test package needs. Code in `custom_components/moscheeio/`.
 
 ## Boundaries
 
@@ -29,7 +30,7 @@ code in `custom_components/moscheeio/`.
 ## Commands
 
 ```sh
-python3.13 -m venv .venv && . .venv/bin/activate
+python3.14 -m venv .venv && . .venv/bin/activate
 pip install -r requirements_test.txt ruff
 pytest
 ruff check . && ruff format --check .
@@ -47,7 +48,8 @@ ruff check . && ruff format --check .
 ## Branches and PRs
 
 - PRs go to `main`; there is no `stage` branch. Merges need Youcef's OK.
-- moschee.io's stage environment is picked in the config flow (Advanced mode only), not by branch.
+- moschee.io's stage environment is picked in the config flow (the collapsed Advanced section of the
+  first step), not by branch. Home Assistant 2026.10 retired advanced mode.
 
 ## Conventions
 
