@@ -64,9 +64,13 @@ async def test_pairs_with_moschee_io(
             DOMAIN, context={"source": config_entries.SOURCE_USER}
         )
         assert result["type"] is FlowResultType.FORM
-        # Without advanced mode there is nothing to choose.
-        assert "environment" not in result["data_schema"].schema
-        result = await hass.config_entries.flow.async_configure(result["flow_id"], {})
+        # Stage waits in a collapsed section; untouched, it stays moschee.io.
+        schema = result["data_schema"].schema
+        assert "environment" not in schema
+        assert schema["advanced"].options == {"collapsed": True}
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"], {"advanced": {}}
+        )
         result = await _run_until_progress_done(hass, result, api)
         assert result["type"] is FlowResultType.CREATE_ENTRY
     assert result["title"] == "IGS Moschee"
@@ -75,21 +79,16 @@ async def test_pairs_with_moschee_io(
     assert result["result"].unique_id == BOX_ID
 
 
-async def test_stage_only_in_advanced_mode(
+async def test_stage_from_the_advanced_section(
     hass: HomeAssistant, mock_api: AsyncMock, mock_relay: AsyncMock
 ) -> None:
     patcher, api = _patch_api()
     with patcher:
         result = await hass.config_entries.flow.async_init(
-            DOMAIN,
-            context={
-                "source": config_entries.SOURCE_USER,
-                "show_advanced_options": True,
-            },
+            DOMAIN, context={"source": config_entries.SOURCE_USER}
         )
-        assert "environment" in result["data_schema"].schema
         result = await hass.config_entries.flow.async_configure(
-            result["flow_id"], {"environment": "stage"}
+            result["flow_id"], {"advanced": {"environment": "stage"}}
         )
         result = await _run_until_progress_done(hass, result, api)
         assert result["type"] is FlowResultType.CREATE_ENTRY
@@ -102,7 +101,9 @@ async def test_declined_code_aborts(hass: HomeAssistant) -> None:
         result = await hass.config_entries.flow.async_init(
             DOMAIN, context={"source": config_entries.SOURCE_USER}
         )
-        result = await hass.config_entries.flow.async_configure(result["flow_id"], {})
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"], {"advanced": {}}
+        )
         result = await _run_until_progress_done(hass, result, api)
     assert result["type"] is FlowResultType.ABORT
     assert result["reason"] == "denied"
@@ -117,7 +118,9 @@ async def test_same_connection_twice_aborts(
         result = await hass.config_entries.flow.async_init(
             DOMAIN, context={"source": config_entries.SOURCE_USER}
         )
-        result = await hass.config_entries.flow.async_configure(result["flow_id"], {})
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"], {"advanced": {}}
+        )
         result = await _run_until_progress_done(hass, result, api)
     assert result["type"] is FlowResultType.ABORT
     assert result["reason"] == "already_configured"

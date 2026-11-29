@@ -142,9 +142,9 @@ new pairing as a new connection, so set up its switch rules again.
 
 ### Stage
 
-Home Assistant users with **Advanced mode** turned on in their profile can pick **Stage** in the
-first step, moschee.io's preview environment. It is only for testing previews of moschee.io; pick
-**moschee.io** otherwise.
+The first step has a collapsed **Advanced** section where you can pick **Stage**, moschee.io's
+preview environment. It is only for testing previews of moschee.io; leave it on **moschee.io**
+otherwise.
 
 ## In moschee.io
 
@@ -399,7 +399,7 @@ id `smart-mosque-ha`. After pairing it:
 ## Development
 
 ```sh
-python3.13 -m venv .venv && . .venv/bin/activate
+python3.14 -m venv .venv && . .venv/bin/activate
 pip install -r requirements_test.txt ruff
 pytest
 ruff check . && ruff format --check .

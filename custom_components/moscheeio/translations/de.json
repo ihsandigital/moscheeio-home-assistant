@@ -4,11 +4,17 @@
       "user": {
         "title": "Mit moschee.io verbinden",
         "description": "Home Assistant wird wie eine Smart-Mosque-Box mit Ihrer Moschee auf moschee.io gekoppelt. Im nächsten Schritt bestätigen Sie einen Code auf moschee.io.\n\nDiese Integration ist in der Beta. Die Kanäle des Mischpults gibt es vorerst nur für Behringer-X32-Pulte.",
-        "data": {
-          "environment": "moschee.io"
-        },
-        "data_description": {
-          "environment": "Nur zum Testen von Vorschauen von moschee.io."
+        "sections": {
+          "advanced": {
+            "name": "Erweitert",
+            "description": "Nur zum Testen von Vorschauen von moschee.io. Sonst bei moschee.io lassen.",
+            "data": {
+              "environment": "moschee.io"
+            },
+            "data_description": {
+              "environment": "Stage ist die Vorschau-Umgebung von moschee.io."
+            }
+          }
         }
       },
       "reauth_confirm": {

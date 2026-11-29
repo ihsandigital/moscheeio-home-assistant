@@ -4,11 +4,17 @@
       "user": {
         "title": "Connect to moschee.io",
         "description": "Home Assistant pairs with your mosque on moschee.io like a Smart-Mosque-Box. You confirm a code on moschee.io in the next step.\n\nThis integration is in beta. The sound desk's channels work with Behringer X32 desks only for now.",
-        "data": {
-          "environment": "moschee.io"
-        },
-        "data_description": {
-          "environment": "Only for testing previews of moschee.io."
+        "sections": {
+          "advanced": {
+            "name": "Advanced",
+            "description": "Only for testing previews of moschee.io. Leave it on moschee.io otherwise.",
+            "data": {
+              "environment": "moschee.io"
+            },
+            "data_description": {
+              "environment": "Stage is moschee.io's preview environment."
+            }
+          }
         }
       },
       "reauth_confirm": {

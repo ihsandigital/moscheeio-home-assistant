@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Final
 
 DOMAIN: Final = "moscheeio"
-VERSION: Final = "0.1.2"
+VERSION: Final = "0.1.3"
 
 # The device-authorization client moschee.io knows Home Assistant by. It
 # creates a smart_mosque_box row of kind "home_assistant".
@@ -18,6 +18,7 @@ ENVIRONMENTS: Final[dict[str, str]] = {
 }
 
 CONF_ENVIRONMENT: Final = "environment"
+CONF_ADVANCED: Final = "advanced"
 CONF_API_URL: Final = "api_url"
 CONF_TOKEN: Final = "token"
 CONF_BOX_ID: Final = "box_id"
