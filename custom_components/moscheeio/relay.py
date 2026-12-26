@@ -109,19 +109,28 @@ class RelayClient:
             if url and token:
                 try:
                     await self._connect_once(url, token)
-                    backoff = MIN_BACKOFF
                 except (aiohttp.ClientError, TimeoutError, ConnectionError) as err:
                     self.last_error = str(err) or type(err).__name__
                     _LOGGER.debug("Relay connection failed: %s", self.last_error)
                 finally:
                     self._socket = None
+                    # Only a connection that was accepted starts over with short
+                    # waits. A refusal (removed in moschee.io, not linked to a
+                    # mosque, moschee.io not reachable) also ends without an
+                    # error, and would otherwise be repeated every 2 seconds.
+                    if self._joined:
+                        backoff = MIN_BACKOFF
                     self._set_joined(False)
             if self._stopped:
                 break
-            self._wake.clear()
-            with contextlib.suppress(TimeoutError):
-                await asyncio.wait_for(self._wake.wait(), timeout=backoff)
+            await self._pause(backoff)
             backoff = min(backoff * 2, MAX_BACKOFF)
+
+    async def _pause(self, seconds: float) -> None:
+        """Wait before the next attempt; reconnect() and stop() end it early."""
+        self._wake.clear()
+        with contextlib.suppress(TimeoutError):
+            await asyncio.wait_for(self._wake.wait(), timeout=seconds)
 
     async def _connect_once(self, url: str, token: str) -> None:
         async with self._session.ws_connect(
@@ -180,8 +189,11 @@ class RelayClient:
         if kind == "pong":
             return
         if kind == "join_error":
-            self.last_error = str(message.get("code") or "join_error")
-            _LOGGER.warning("The relay refused Home Assistant: %s", self.last_error)
+            code = str(message.get("code") or "join_error")
+            # Once per reason: it is asked again every minute until it is solved.
+            level = logging.DEBUG if code == self.last_error else logging.WARNING
+            _LOGGER.log(level, "The relay refused Home Assistant: %s", code)
+            self.last_error = code
             await socket.close()
             return
         if kind == "joined":
